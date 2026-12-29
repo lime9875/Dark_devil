@@ -1,0 +1,156 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A0M | رسائل مجهولة</title><meta name="description" content="اتكلم براحتك، واستقبل رسائل مجهولة على رابطك."><meta property="og:title" content="A0M | ابعتلي بصراحة">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;500;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f7;--fg:#171a35;--card:#ffffffb8;--line:#171a3518;--a:#4338ca;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1022;--fg:#eceefa;--card:#1a1d38c0;--line:#ffffff1c;--a:#a5b4fc;--on:#12142b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:300 16px/1.8 Alexandria,sans-serif}
+main,header,footer{max-width:640px;margin:auto;padding:16px}header{display:flex;justify-content:space-between}
+a{color:var(--a)}h1{font-weight:800;font-size:clamp(2rem,9vw,3.2rem);line-height:1.35}
+.c{background:var(--card);border:1px solid var(--line);border-radius:22px 22px 6px 22px;padding:18px;margin:14px 0;backdrop-filter:blur(14px);white-space:pre-wrap;overflow-wrap:anywhere}
+input,textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:6px 0}
+button,.b{font:500 15px Alexandria,sans-serif;background:var(--a);color:var(--on);border:0;border-radius:99px;padding:10px 20px;margin:4px;cursor:pointer;text-decoration:none;display:inline-block}
+.q{background:none;color:var(--a);border:1px solid var(--line)}.new{border-color:var(--a)}small{opacity:.7}
+.av{width:72px;height:72px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--a);color:var(--on);font-size:28px}input[type=checkbox]{width:auto}.row{display:block}.chart{display:flex;gap:8px;align-items:end;text-align:center}.chart>div{flex:1}.chart i{display:block;background:var(--a);border-radius:8px 8px 2px 2px}h1{letter-spacing:0}
+.prof{text-align:center}.prof .av{width:112px;height:112px;margin:auto;border:4px solid var(--card)}.stats{display:flex;justify-content:center;gap:28px}.stats b{display:block;font-size:22px}.e{background:none;padding:6px;margin:0;font-size:22px}
+footer{text-align:center}footer b{font:700 28px Caveat,cursive}#wa{position:fixed;left:16px;bottom:16px;background:#146c43;color:#fff}#t{position:fixed;top:12px;inset-inline:12px;text-align:center}
+</style></head><body>
+<header><a href="/"><b>A0M</b></a><nav id="nav"></nav></header><main id="m">جارٍ التحميل…</main><div id="t" role="status"></div>
+<footer><a href="/privacy">الخصوصية والشروط</a> <a href="/report">إبلاغ عن إساءة</a><br>تم إنشاء الموقع بواسطة <b>A0M</b><br><small dir="ltr">Created with passion by A0M</small></footer>
+<a id="wa" class="b" href="https://wa.me/201005571547" target="_blank" rel="noopener">واتساب المطور</a>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
+// Public (anon) key: safe in the browser, data is protected by RLS.
+window.CFG={url:"https://pzlixydzoscyvjbvailp.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB6bGl4eWR6b3NjeXZqYnZhaWxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MDQwOTQsImV4cCI6MjExNDA4MDA5NH0.r5IEmuUcPL3SX2NqVEjvSmVWPSooTHBXL90fXDLoGrc"};
+</script>
+<script>
+const fail=t=>{const m=document.querySelector('#m');m.innerHTML='<div class="c">'+t+'</div>'};
+if(!window.supabase||!window.CFG||CFG.url.includes('YOUR-')){fail('الموقع لسه مش متوصل بقاعدة البيانات. صاحب الموقع محتاج يحط بيانات Supabase في ملف config.js وينشر الموقع.');throw new Error('setup')}
+addEventListener('unhandledrejection',()=>{if(document.querySelector('#m').textContent.includes('جارٍ التحميل'))fail('تعذر الاتصال. راجع الإنترنت وبيانات config.js، وبعدين حدّث الصفحة.')});
+setTimeout(()=>{if(document.querySelector('#m').textContent.includes('جارٍ التحميل'))fail('الاتصال بطيء أو متوقف. حدّث الصفحة.')},10000);
+if(!location.protocol.startsWith('http')){fail('إنت فاتح الملف من الجهاز. لازم ترفع المجلد على استضافة زي Netlify وتفتح رابط الموقع.');throw new Error('local')}
+if(/\.html$|^\/a0m\/?$/.test(location.pathname))history.replaceState({},'','/'+location.search+location.hash);
+const db=supabase.createClient(CFG.url,CFG.key),$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let user,filter='all',asc=false,channel,recovery=false;
+const say=t=>{$('#t').innerHTML=t?`<span class="b">${esc(t)}</span>`:'';setTimeout(()=>$('#t').innerHTML='',3500)};
+const ok=({data,error})=>{if(error){say(error.message.includes('slow_down')?'استنى شوية قبل ما تبعت تاني':error.message.includes('closed')?'استقبال الرسائل متوقف مؤقتًا':error.message.includes('Database error saving')?'اسم المستخدم محجوز':error.message.includes('Invalid login')?'البريد أو كلمة المرور غلط':'حصلت مشكلة، حاول تاني');throw error}return data};
+const go=p=>{history.pushState({},'',p);render()};
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.origin===location.origin){e.preventDefault();go(a.pathname)}});
+onpopstate=render;
+function form(html,fn){$('#m').innerHTML=`<form>${html}</form>`;$('form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await fn(Object.fromEntries(new FormData(e.target)))}finally{b.disabled=false}}}
+const mail='<input name="email" type="email" placeholder="البريد الإلكتروني" required>',pass='<input name="password" type="password" minlength="8" placeholder="كلمة المرور (8 أحرف على الأقل)" required>';
+async function render(){
+ const p=location.pathname,m=$('#m');
+ $('#nav').innerHTML=user?'<a href="/inbox">الرسائل</a> <a href="/settings">الإعدادات</a>':'<a href="/login">تسجيل الدخول</a>';
+ if(recovery||p==='/reset'&&user)return form('<h2>كلمة مرور جديدة</h2>'+pass+'<button>حفظ</button>',async f=>{ok(await db.auth.updateUser(f));recovery=false;say('اتحفظت');go('/inbox')});
+ if(p.startsWith('/u/')){
+  const u=ok(await db.from('profiles').select('*').eq('username',p.slice(3).toLowerCase()).maybeSingle());
+  if(!u)return m.innerHTML='<h1>404</h1>الرابط ده مش موجود';
+  form(`<h2>${esc(u.display_name)}</h2><small>@${esc(u.username)} ${esc(u.bio)}</small><textarea name="msg" rows="7" maxlength="1000" required placeholder="اكتب رسالتك بصراحة"></textarea><small id="n">0 / 1000</small><br><button>إرسال</button>`,async f=>{ok(await db.rpc('send_message',{u:u.username,msg:f.msg}));m.innerHTML='<h2>رسالتك وصلت</h2><p>شكرًا على صراحتك.</p><a class="b" href="/">الصفحة الرئيسية</a>'});
+  $('textarea').oninput=e=>$('#n').textContent=e.target.value.length+' / 1000';return}
+ if(p==='/privacy')return m.innerHTML='<h2>الخصوصية والشروط</h2><p>لا نحفظ مع الرسالة اسم المرسل أو بريده أو هاتفه أو عنوان IP، ولا يستطيع صاحب الحساب معرفته. شركات الاستضافة قد تحتفظ بسجلات تقنية تتضمن عناوين IP لفترة. للحد من السبام نقيّد عدد الرسائل لكل حساب ونرفض المكرر.</p><p>ممنوع التهديد والتحرش والمحتوى غير القانوني. يمكنك الإبلاغ عن أي رسالة من صندوقك.</p>';
+ if(p==='/signup')return form('<h2>أنشئ رابطك</h2><input name="username" pattern="[a-z0-9_]{3,20}" placeholder="اسم المستخدم (إنجليزي صغير)" required>'+mail+pass+'<button>إنشاء حساب</button>',async f=>{ok(await db.auth.signUp({email:f.email,password:f.password,options:{data:{username:f.username},emailRedirectTo:location.origin+'/inbox'}}));m.innerHTML='<h2>افتح بريدك لتأكيد الحساب</h2>'});
+ if(p==='/login'){form('<h2>تسجيل الدخول</h2>'+mail+pass+'<button>دخول</button><a href="/forgot">نسيت كلمة المرور؟</a><p><a href="/signup">حساب جديد</a></p>',async f=>{ok(await db.auth.signInWithPassword(f))});return}
+ if(p==='/forgot')return form('<h2>استعادة كلمة المرور</h2>'+mail+'<button>ابعت الرابط</button>',async f=>{ok(await db.auth.resetPasswordForEmail(f.email,{redirectTo:location.origin+'/reset'}));say('راجع بريدك')});
+ if(!user)return m.innerHTML=`<h1>اتكلم براحتك.. محدش هيعرف أنت مين</h1><p>اعمل رابطك، ابعته لأصحابك، واستقبل رسائلهم من غير أسماء.</p><a class="b" href="/signup">أنشئ رابطك الآن</a><a class="b q" href="/login">تسجيل الدخول</a><div class="c">١. سجّل وخد رابطك\n٢. شاركه\n٣. اقرأ الرسائل في صندوقك</div><details class="c"><summary>هل المرسل محتاج حساب؟</summary>لا.</details><details class="c"><summary>أقدر أعرف مين بعت؟</summary>لا، مفيش أي طريقة داخل الموقع.</details>`;
+ const me=ok(await db.from('profiles').select('*').eq('id',user.id).single());
+ if(p==='/settings'){form(`<h2>الإعدادات</h2><input name="display_name" maxlength="40" required value="${esc(me.display_name)}"><input name="bio" maxlength="160" placeholder="نبذة" value="${esc(me.bio)}"><input name="password" type="password" minlength="8" placeholder="كلمة مرور جديدة (اختياري)"><button>حفظ</button><button type="button" class="q" id="out">تسجيل الخروج</button><button type="button" class="q" id="del">حذف الحساب</button>`,async({password,...f})=>{ok(await db.from('profiles').update(f).eq('id',user.id));if(password)ok(await db.auth.updateUser({password}));say('اتحفظت')});
+  $('#out').onclick=async()=>{await db.auth.signOut();go('/')};
+  $('#del').onclick=async()=>{if(confirm('حذف الحساب وكل الرسائل نهائيًا؟')){ok(await db.rpc('delete_me'));await db.auth.signOut();go('/')}};return}
+ const all=ok(await db.from('messages').select('*').order('created_at',{ascending:asc}).limit(200));
+ const link=location.origin+'/u/'+me.username,e=encodeURIComponent(link);
+ const list=all.filter(x=>filter==='all'||(filter==='new'?!x.is_read:x.is_favorite));
+ m.innerHTML=`<h2>أهلًا ${esc(me.display_name)}</h2><p>جديدة: ${all.filter(x=>!x.is_read).length}، مفضلة: ${all.filter(x=>x.is_favorite).length}، المعروضة: ${all.length}</p><div class="c" dir="ltr">${esc(link)}</div><button id="copy">نسخ الرابط</button><a class="b q" target="_blank" href="https://wa.me/?text=${e}">واتساب</a><a class="b q" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${e}">فيسبوك</a><a class="b q" target="_blank" href="https://t.me/share/url?url=${e}">تيليجرام</a><hr>`+
+ [['all','الكل'],['new','الجديدة'],['fav','المفضلة'],['sort',asc?'الأقدم أولًا':'الأحدث أولًا']].map(([k,t])=>`<button class="q" data-f="${k}">${t}</button>`).join('')+
+ (list.map(x=>`<article class="c ${x.is_read?'':'new'}" data-id="${x.id}">${esc(x.body)}\n<small>${new Date(x.created_at).toLocaleString('ar-EG')}، ${x.is_read?'مقروءة':'جديدة'}</small>\n<button data-a="read">مقروءة</button><button class="q" data-a="fav">${x.is_favorite?'★':'☆'} مفضلة</button><button class="q" data-a="copy">نسخ</button><button class="q" data-a="report">إبلاغ</button><button class="q" data-a="del">حذف</button></article>`).join('')||'<div class="c">مفيش رسائل هنا. شارك رابطك.</div>');
+ $('#copy').onclick=()=>navigator.clipboard.writeText(link).then(()=>say('اتنسخ'));
+ m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{b.dataset.f==='sort'?asc=!asc:filter=b.dataset.f;render()});
+ m.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const id=b.closest('article').dataset.id,x=all.find(y=>y.id===id),a=b.dataset.a,t=db.from('messages');
+  if(a==='copy')return navigator.clipboard.writeText(x.body).then(()=>say('اتنسخ'));
+  if(a==='report'){ok(await db.from('reports').insert({message_id:id}));return say('وصل البلاغ')}
+  if(a==='del'){if(!confirm('حذف الرسالة؟'))return;ok(await t.delete().eq('id',id))}else ok(await t.update(a==='read'?{is_read:true}:{is_favorite:!x.is_favorite}).eq('id',id));render()});
+}
+db.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>{const changed=user?.id!==s?.user?.id;user=s?.user;if(ev==='PASSWORD_RECOVERY')recovery=true;
+ if(changed){if(channel)db.removeChannel(channel);channel=user&&db.channel('in').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient_id=eq.'+user.id},()=>{say('وصلتك رسالة جديدة');if(['/','/inbox'].includes(location.pathname))render()}).subscribe()}
+ if(user&&['/login','/signup','/forgot'].includes(location.pathname))history.replaceState({},'','/inbox');if(changed||ev==='INITIAL_SESSION'||recovery)render()})});
+</script><script>
+const base=render,$$=s=>document.querySelectorAll(s);
+const pic=u=>u.avatar_v?`<img class="av" alt="" loading="lazy" src="${CFG.url}/storage/v1/object/public/avatars/${u.id}?v=${u.avatar_v}">`:`<span class="av">${esc(u.display_name[0])}</span>`;
+const date=d=>new Date(d).toLocaleString('ar-EG');
+render=async function(){
+ const p=location.pathname,m=$('#m');
+ if(recovery)return base();
+ if(p==='/report'){form('<h2>الإبلاغ عن إساءة</h2><p>اكتب رابط الحساب واشرح المشكلة.</p><textarea name="txt" rows="5" minlength="10" maxlength="1200" required></textarea><button>إرسال البلاغ</button>',async f=>{ok(await db.rpc('report_abuse',f));m.innerHTML='<h2>وصل البلاغ</h2>'});return}
+ const mine=['/inbox','/favorites','/notifications','/admin','/settings'];
+ if(!p.startsWith('/u/')&&!p.startsWith('/m/')&&!mine.concat('/','/login','/signup','/forgot','/reset','/privacy').includes(p))return m.innerHTML='<h1>404</h1><p>الصفحة دي مش موجودة.</p><a class="b" href="/">الرئيسية</a>';
+ if(!user&&(mine.includes(p)||p.startsWith('/m/')))return go('/login');
+ if(p==='/notifications'){const n=ok(await db.from('notifications').select('*').order('id',{ascending:false}).limit(50));
+  m.innerHTML='<h2>الإشعارات</h2><button id="all">تحديد الكل كمقروء</button><button class="q" id="push">إشعارات المتصفح</button>'+(n.map(x=>`<a class="c row ${x.is_read?'':'new'}" href="/m/${x.message_id}">رسالة جديدة، ${date(x.created_at)}</a>`).join('')||'<div class="c">مفيش إشعارات لسه.</div>');
+  $('#all').onclick=async()=>{ok(await db.from('notifications').update({is_read:true}).eq('user_id',user.id));render()};
+  $('#push').onclick=()=>window.Notification?Notification.requestPermission():say('متصفحك لا يدعمها');}
+ else if(p.startsWith('/m/')){const id=p.slice(3),x=ok(await db.from('messages').select('*').eq('id',id).maybeSingle());
+  if(!x)return m.innerHTML='<h2>الرسالة غير موجودة</h2>';
+  ok(await db.from('messages').update({is_read:true}).eq('id',id));ok(await db.from('notifications').update({is_read:true}).eq('message_id',id));
+  m.innerHTML=`<div class="c">${esc(x.body)}</div><small>${date(x.created_at)}</small><p><a class="b" href="/inbox">رجوع</a></p>`}
+ else if(p==='/admin'){const {data:d,error}=await db.rpc('admin_data');if(error)return m.innerHTML='<h2>غير مصرح</h2>';
+  m.innerHTML=`<h2>لوحة الإدارة</h2><div class="c">المستخدمون: ${d.users}\nحسابات جديدة (7 أيام): ${d.new}\nالرسائل: ${d.messages}\nآخر 24 ساعة: ${d.today}\nقاعدة البيانات: متصلة</div><button data-x="toggle">${d.open?'إيقاف':'تشغيل'} استقبال الرسائل</button><form><input name="u" placeholder="اسم المستخدم" required><button name="x" value="ban">حظر</button><button name="x" value="unban" class="q">فك الحظر</button></form><h3>البلاغات</h3>`+
+  d.reports.map(r=>`<div class="c">${esc(r.body)}\n<small>${r.username?'صندوق @'+esc(r.username)+(r.banned?' (محظور)':''):'بلاغ عام'}</small>\n<button class="q" data-x="resolve" data-v="${r.id}">تمت المراجعة</button></div>`).join('');
+  const act=async(a,v)=>{ok(await db.rpc('admin_action',{act:a,arg:v}));say('تم');render()};
+  $$('[data-x]').forEach(b=>b.onclick=()=>act(b.dataset.x,b.dataset.v));
+  $('form').onsubmit=e=>{e.preventDefault();act(e.submitter.value,e.target.u.value.trim().toLowerCase())}}
+ else{if(p==='/favorites')filter='fav';else if(p==='/inbox'&&filter==='fav')filter='all';await base()}
+ if(p.startsWith('/u/')){const {data:u}=await db.from('profiles').select('*').eq('username',p.slice(3).toLowerCase()).maybeSingle();if(u&&$('form h2'))$('form h2').insertAdjacentHTML('beforebegin',pic(u))}
+ if(p==='/'&&!user)m.insertAdjacentHTML('beforeend','<h2>خصوصيتك وخصوصيتهم</h2><p>مش بنحفظ مع الرسالة أي بيانات عن صاحبها.</p><h2>المميزات</h2><div class="c">صندوق وارد فوري\nمفضلة وحذف وإبلاغ\nوضع ليلي</div><details class="c"><summary>الخدمة بفلوس؟</summary>لا، مفيش أي مدفوعات في الموقع.</details>');
+ if(!user)return;
+ const [me,n,adm]=await Promise.all([db.from('profiles').select('*').eq('id',user.id).single(),db.from('notifications').select('id',{count:'exact',head:true}).eq('is_read',false),db.rpc('is_admin')]);
+ $('#nav').innerHTML=`<a href="/inbox">الرسائل</a> <a href="/favorites">المفضلة</a> <a href="/notifications">الإشعارات (${n.count||0})</a> <a href="/settings">الإعدادات</a>${adm.data?' <a href="/admin">الإدارة</a>':''}`;
+ if(p==='/settings'&&!$('#file')&&$('form')){$('form').insertAdjacentHTML('afterbegin',pic(me.data)+'<label>الصورة الشخصية<input type="file" id="file" accept="image/*"></label>');
+  $('#file').onchange=async e=>{const i=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas'),s=Math.min(i.width,i.height);c.width=c.height=256;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,256,256);
+   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));ok(await db.storage.from('avatars').upload(user.id,blob,{upsert:true,contentType:'image/jpeg'}));ok(await db.from('profiles').update({avatar_v:me.data.avatar_v+1}).eq('id',user.id));render()}}
+ if(['/','/inbox','/favorites'].includes(p)&&!$('#bulk')){
+  const w=ok(await db.from('messages').select('created_at').gte('created_at',new Date(Date.now()-6048e5).toISOString()));
+  if($('#bulk'))return;
+  const days=[6,5,4,3,2,1,0].map(i=>new Date(Date.now()-i*864e5)),c=days.map(d=>w.filter(x=>new Date(x.created_at).toDateString()===d.toDateString()).length),max=Math.max(1,...c);
+  m.insertAdjacentHTML('afterbegin',pic(me.data));
+  $('hr').insertAdjacentHTML('beforebegin',`<div class="chart" aria-label="رسائل آخر 7 أيام">${c.map((v,i)=>`<div><i style="height:${v/max*60+2}px"></i><small>${v}<br>${days[i].toLocaleDateString('ar-EG',{weekday:'narrow'})}</small></div>`).join('')}</div>`);
+  $('hr').insertAdjacentHTML('afterend','<button class="q" id="bulk">حذف المحدد</button>');
+  $$('article').forEach(a=>a.insertAdjacentHTML('afterbegin',`<input type="checkbox" value="${a.dataset.id}" aria-label="تحديد"> <a href="/m/${a.dataset.id}">التفاصيل</a>\n`));
+  $('#bulk').onclick=async()=>{const ids=[...$$('article input:checked')].map(x=>x.value);if(ids.length&&confirm(`حذف ${ids.length} رسالة؟`)){ok(await db.from('messages').delete().in('id',ids));render()}}}
+};
+onpopstate=render;
+new MutationObserver(()=>{if($('#t').textContent.includes('رسالة جديدة')&&window.Notification?.permission==='granted'&&document.hidden)new Notification('A0M: وصلتك رسالة جديدة')}).observe($('#t'),{childList:true,subtree:true});
+</script><script>
+const prev=render;
+const asks=['إيه أول انطباع أخدته عني؟','إيه أكتر حاجة بتعجبك فيا؟','إيه عيب نفسك أغيره؟','قول لي حاجة عمرك ما قلتها لي','أكتر موقف فاكره بينا؟','تنصحني بإيه؟'];
+const nets={instagram:['إنستجرام','https://instagram.com/'],tiktok:['تيك توك','https://tiktok.com/@'],snapchat:['سناب شات','https://snapchat.com/add/']};
+render=async function(){
+ const p=location.pathname,m=$('#m');
+ if(p==='/search'&&!recovery){m.innerHTML='<h2>ابحث عن حساب</h2><input id="q" placeholder="اسم المستخدم" dir="ltr"><div id="res"></div>';
+  $('#q').oninput=async e=>{const q=e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(q.length<3)return $('#res').innerHTML='';
+   const r=ok(await db.from('profiles').select('*').ilike('username',q.replace(/_/g,'\\_')+'%').eq('banned',false).limit(10));
+   if(e.target.value.toLowerCase().includes(q))$('#res').innerHTML=r.map(u=>`<a class="c row" href="/u/${u.username}">${esc(u.display_name)} <small>@${u.username}</small></a>`).join('')||'<div class="c">مفيش حساب بالاسم ده.</div>'};}
+ else await prev();
+ if(!$('#nav a[href="/search"]'))$('#nav').insertAdjacentHTML('beforeend',' <a href="/search">بحث</a>');
+ if(p==='/settings'&&user&&!$('#social')){const u=ok(await db.from('profiles').select('*').eq('id',user.id).single());if($('#social'))return;
+  m.insertAdjacentHTML('beforeend','<form id="social"><h3>حسابات التواصل</h3>'+Object.entries(nets).map(([k,[t]])=>`<input name="${k}" dir="ltr" pattern="[A-Za-z0-9._\\-]{0,30}" placeholder="${t}: اسم المستخدم" value="${esc(u[k])}">`).join('')+'<button>حفظ</button></form>');
+  $('#social').onsubmit=async e=>{e.preventDefault();ok(await db.from('profiles').update(Object.fromEntries(new FormData(e.target))).eq('id',user.id));say('اتحفظت')}}
+ if(!p.startsWith('/u/'))return;
+ const u=(await db.from('profiles').select('*').eq('username',p.slice(3).toLowerCase()).maybeSingle()).data,t=$('textarea[name=msg]');
+ if(!u||u.banned||!t||$('#emo'))return;
+ const c=ok(await db.rpc('counts',{p:u.id}));
+ let f=false;if(user&&user.id!==u.id)f=!!(await db.from('follows').select('followed').eq('follower',user.id).eq('followed',u.id).maybeSingle()).data;
+ if($('#emo'))return;
+ try{if(!sessionStorage['v'+u.id]){sessionStorage['v'+u.id]=1;db.rpc('visit',{p:u.id}).then()}}catch{}
+ $('form').classList.add('prof');
+ t.insertAdjacentHTML('beforebegin',`<div class="stats"><div><b>${c.followers}</b>متابعون</div><div><b>${c.following}</b>يتابع</div><div><b>${u.visits}</b>الزيارات</div></div>${user?.id===u.id?'':`<button type="button" class="q" id="fol">${f?'إلغاء المتابعة':'متابعة'}</button>`}<p>اكتب رسالة إلى <b>${esc(u.display_name)}</b> من غير ما يعرفك</p>`);
+ t.maxLength=500;const n=$('#n'),upd=()=>n.textContent=(500-t.value.length)+' حرف متبقي';t.oninput=upd;upd();
+ t.insertAdjacentHTML('afterend',`<div id="emo">${['😀','😂','🙂','😍','😘','😭','😢','😎','🤨','😳','👋','🌹','❤️'].map(x=>`<button type="button" class="e">${x}</button>`).join('')}</div><button type="button" class="q" id="ask">🎲 اقترح سؤال</button>`);
+ const add=s=>{if(t.value.length+s.length<=500){t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');upd()}};
+ $$('.e').forEach(b=>b.onclick=()=>add(b.textContent));
+ $('#ask').onclick=()=>add(asks[Math.random()*asks.length|0]);
+ if($('#fol'))$('#fol').onclick=async()=>{if(!user)return go('/login');ok(f?await db.from('follows').delete().eq('follower',user.id).eq('followed',u.id):await db.from('follows').insert({followed:u.id}));f=!f;$('#fol').textContent=f?'إلغاء المتابعة':'متابعة'};
+ $('form').insertAdjacentHTML('beforeend','<p>'+Object.entries(nets).filter(([k])=>u[k]).map(([k,[l,h]])=>`<a class="b q" target="_blank" rel="noopener" href="${h}${esc(u[k])}">${l}</a>`).join('')+'</p><div class="c">عايز تستقبل رسائل زي دي؟ <a href="/signup">سجل حسابك الآن</a></div>');
+};
+onpopstate=render;
+db.auth.getSession().then(()=>setTimeout(()=>render(),0));
+</script></body></html>
